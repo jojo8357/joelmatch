@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.page {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2rem) 1rem 1.5rem;
+}
+
+.intro {
+  margin: 0 auto 1.25rem;
+  text-align: center;
+}
+
+.subtitle {
+  margin: 0.6rem 0 0;
+  color: #795c51;
+  font-size: clamp(0.9rem, 3.7vw, 1.08rem);
+}
+
+footer {
+  margin-top: 1.5rem;
+  color: #896f5c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}

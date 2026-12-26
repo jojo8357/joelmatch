@@ -1,1 +1,87 @@
-/* You can add global styles to this file, and also import other style files */
+/* Comic-Schrift fuer den Spieltitel (Luckiest Guy, freie OFL-Lizenz) */
+@font-face {
+  font-family: 'Luckiest Guy';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/luckiest-guy.woff2') format('woff2');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: #f7dca8;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(255, 255, 255, 0.85), transparent 58%),
+    linear-gradient(145deg, #f8e8c5 0%, #f3cf9b 55%, #efbd91 100%);
+  color: #533d39;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+/* Spieltitel: dicke Comic-Schrift mit Umrandung und 3D-Schatten */
+.logo {
+  display: inline-block;
+  margin: 0;
+  font-family: 'Luckiest Guy', 'Arial Black', system-ui, sans-serif;
+  font-size: clamp(2.6rem, 13vw, 5rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  transform: rotate(-3deg);
+  -webkit-text-stroke: 2px #3b2148;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 #3b2148,
+    0 4px 0 #3b2148,
+    0 6px 0 #3b2148,
+    0 10px 14px rgba(59, 33, 72, 0.35);
+}
+
+.logo-joel {
+  color: #a66bd3;
+}
+
+.logo-match {
+  color: #ffc727;
+}
+
+/* Spielsteine: werden im Spiel und auf der Titelseite benutzt */
+.tile-square {
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 12%;
+  background: var(--farbe);
+  box-shadow:
+    inset 0 0 0 2px rgba(0, 0, 0, 0.35),
+    inset 3px 3px 0 rgba(255, 255, 255, 0.45),
+    inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.tile-square.gelb {
+  --farbe: #ffd21f;
+}
+
+.tile-square.rot {
+  --farbe: #e53935;
+}
+
+.tile-square.blau {
+  --farbe: #1e78e6;
+}
+
+.tile-square.gruen {
+  --farbe: #34b233;
+}

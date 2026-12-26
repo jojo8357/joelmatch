@@ -19,6 +19,21 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, joel');
+    expect(compiled.querySelector('h1')?.textContent).toContain('JoelMatch');
+  });
+
+  it('starts on the title screen and shows the game after pressing Play', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+
+    expect(compiled.querySelector('app-title-screen')).not.toBeNull();
+    expect(compiled.querySelector('app-game-board')).toBeNull();
+
+    compiled.querySelector<HTMLButtonElement>('.play-button')!.click();
+    await fixture.whenStable();
+
+    expect(compiled.querySelector('app-title-screen')).toBeNull();
+    expect(compiled.querySelector('app-game-board')).not.toBeNull();
   });
 });

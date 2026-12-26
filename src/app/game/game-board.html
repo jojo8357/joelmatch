@@ -1,0 +1,118 @@
+<section class="game-card" aria-label="Match-3-Spiel">
+  <div class="game-stats" aria-live="polite">
+    <div class="stat">
+      <span class="stat-label">Level</span>
+      <strong>{{ levelIndex() + 1 }}</strong>
+    </div>
+    <div class="stat">
+      <span class="stat-label">{{ level().targetScore === null ? 'Zuckerstangen' : 'Punkte' }}</span>
+      <strong>
+        {{ level().targetScore === null
+          ? progressScore() + ' / ' + progressMaximum()
+          : score() + ' / ' + level().targetScore }}
+      </strong>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Züge</span>
+      <strong>{{ level().maxMoves === null ? moves() : moves() + ' / ' + level().maxMoves }}</strong>
+    </div>
+    <button
+      class="music-toggle"
+      type="button"
+      (click)="toggleMusic()"
+      [disabled]="musicLoading()"
+      [attr.aria-pressed]="musicOn()"
+      [attr.aria-label]="musicOn() ? 'Hintergrundmusik ausschalten' : 'Hintergrundmusik einschalten'"
+    >
+      {{ musicOn() ? '🔊 Musik an' : '🔇 Musik aus' }}
+    </button>
+    <button class="restart" type="button" (click)="restart()" [disabled]="busy()">
+      Neu starten
+    </button>
+  </div>
+
+  <div class="level-progress">
+    <div class="level-progress-labels">
+      @if (level().targetScore === null) {
+        <span>Zuckerstangen zerbrochen</span>
+        <span>{{ progressScore() }} / {{ progressMaximum() }}</span>
+      } @else {
+        <span>Level {{ levelIndex() + 1 }} Ziel</span>
+        <span>{{ level().targetScore }} Punkte</span>
+      }
+    </div>
+    <div
+      class="progress-track"
+      role="progressbar"
+      [attr.aria-label]="'Fortschritt in Level ' + (levelIndex() + 1)"
+      [attr.aria-valuenow]="progressScore()"
+      [attr.aria-valuemin]="0"
+      [attr.aria-valuemax]="progressMaximum()"
+    >
+      <span [style.width.%]="progressPercent()"></span>
+    </div>
+  </div>
+
+  <p class="message" aria-live="polite">{{ message() }}</p>
+
+  <div class="board" role="grid" aria-label="Spielfeld mit Zuckerstangen-Hindernissen">
+    @for (row of board(); track $index; let rowIndex = $index) {
+      <div class="board-row" role="row">
+        @for (tile of row; track $index; let colIndex = $index) {
+          <button
+            class="tile"
+            [class.selected]="isSelected(rowIndex, colIndex)"
+            [class.candy-cane-cell]="tile === obstacle"
+            [class.clearing]="clearing().includes(cellKey(rowIndex, colIndex))"
+            [class.falling]="falling() && tile !== obstacle"
+            [attr.data-row]="rowIndex"
+            [attr.data-col]="colIndex"
+            [attr.aria-label]="'Zeile ' + (rowIndex + 1) + ', Spalte ' + (colIndex + 1) + ': ' + (tile ? tileNames[tile] : 'leer')"
+            [attr.aria-pressed]="isSelected(rowIndex, colIndex)"
+            [disabled]="busy() || levelComplete() || levelFailed() || !tile || tile === obstacle"
+            type="button"
+            role="gridcell"
+            (pointerdown)="onPointerDown(rowIndex, colIndex)"
+            (pointerup)="onPointerUp($event, rowIndex, colIndex)"
+            (pointercancel)="onPointerCancel()"
+            (click)="onKeyboardClick($event, rowIndex, colIndex)"
+          >
+            @if (tile === obstacle) {
+              <span [class]="caneClass(rowIndex, colIndex)" aria-hidden="true"></span>
+            } @else if (tile) {
+              <span class="tile-square" [class]="'tile-square ' + tile" aria-hidden="true"></span>
+            }
+          </button>
+        }
+      </div>
+    }
+    @if (levelComplete()) {
+      <div class="level-overlay" role="dialog" aria-modal="true" aria-labelledby="level-result-title">
+        <h2 id="level-result-title">
+          {{ levelIndex() === levelCount - 1 ? 'Alles geschafft!' : 'Level geschafft!' }}
+        </h2>
+        <p>
+          {{ levelIndex() === levelCount - 1
+            ? 'Du hast alle Level gemeistert. Klasse gespielt!'
+            : level().targetScore === null
+              ? 'Alle Zuckerstangen sind zerbrochen! Weiter geht es mit dem nächsten Abenteuer.'
+              : '500 Punkte erreicht! Im nächsten Level warten Zuckerstangen.' }}
+        </p>
+        <button class="level-action" type="button" (click)="nextLevel()">
+          {{ levelIndex() === levelCount - 1 ? 'Nochmal spielen' : 'Weiter zu Level 2' }}
+        </button>
+      </div>
+    }
+    @if (levelFailed()) {
+      <div class="level-overlay" role="dialog" aria-modal="true" aria-labelledby="level-failed-title">
+        <h2 id="level-failed-title">Verloren!</h2>
+        <p>
+          Deine {{ level().maxMoves }} Züge sind aufgebraucht.
+          Noch {{ remainingCandyCaneCells() }} Zuckerstangen-Stücke waren übrig – versuch es gleich nochmal!
+        </p>
+        <button class="level-action" type="button" (click)="retryLevel()">Nochmal versuchen</button>
+      </div>
+    }
+  </div>
+  <p class="help">Auf dem Computer klicken und ziehen, auf dem Handy wischen – oder zwei Quadrate antippen.</p>
+</section>

@@ -1,0 +1,7 @@
+# Einstellungen fuer Netlify: so wird das Spiel gebaut und veroeffentlicht.
+[build]
+  command = "npm run build"
+  publish = "dist/joel/browser"
+
+[build.environment]
+  NODE_VERSION = "24"

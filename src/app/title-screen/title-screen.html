@@ -1,0 +1,40 @@
+<section class="title-screen">
+  <div class="rays" aria-hidden="true"></div>
+
+  <button
+    class="music-button"
+    type="button"
+    (click)="music.toggle()"
+    [disabled]="music.loading()"
+    [attr.aria-pressed]="music.on()"
+    [attr.aria-label]="music.on() ? 'Hintergrundmusik ausschalten' : 'Hintergrundmusik einschalten'"
+  >
+    {{ music.on() ? '🔊 Musik an' : '🔇 Musik aus' }}
+  </button>
+
+  @for (stone of stones; track $index) {
+    <span
+      class="tile-square stone"
+      [class]="'tile-square stone ' + stone.color"
+      [style.left.%]="stone.left"
+      [style.top.%]="stone.top"
+      [style.width.px]="stone.size"
+      [style.animation-delay.s]="-stone.delay"
+      aria-hidden="true"
+    ></span>
+  }
+
+  <div class="content">
+    <div class="logo-pop">
+      <h1 class="logo" aria-label="JoelMatch"><span class="logo-joel">Joel</span><span class="logo-match">Match</span></h1>
+    </div>
+    <p class="tagline">Tausche, verbinde, zerbrich – sammle alle Schätze!</p>
+
+    <button class="play-button" type="button" (click)="play.emit()">
+      <span class="play-icon" aria-hidden="true">▶</span>
+      Play
+    </button>
+
+    <p class="credit">Ein eigenes Spiel von Joel 🎮</p>
+  </div>
+</section>
