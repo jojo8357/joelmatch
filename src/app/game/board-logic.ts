@@ -26,6 +26,7 @@ export interface LevelConfig {
 export const LEVELS: LevelConfig[] = [
   { targetScore: 500, canes: [], maxMoves: null },
   { targetScore: null, canes: CANDY_CANES, maxMoves: 15 },
+  { targetScore: null, canes: CANDY_CANES, maxMoves: 20 },
 ];
 
 export const TILE_NAMES: Record<ColorTile | typeof OBSTACLE, string> = {

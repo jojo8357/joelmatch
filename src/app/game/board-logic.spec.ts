@@ -33,6 +33,8 @@ describe('board logic', () => {
     expect(LEVELS[1].targetScore).toBeNull();
     expect(LEVELS[0].maxMoves).toBeNull();
     expect(LEVELS[1].maxMoves).toBe(15);
+    expect(LEVELS[2].targetScore).toBeNull();
+    expect(LEVELS[2].maxMoves).toBe(20);
     expect(firstLevelBoard.flat().filter((tile) => tile === OBSTACLE)).toHaveLength(0);
     expect(countCandyCanes(secondLevelBoard)).toBe(32);
     expect(secondLevelBoard.slice(4).every((row) => row.every((tile) => tile === OBSTACLE))).toBe(true);

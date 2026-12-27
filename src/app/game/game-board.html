@@ -99,7 +99,7 @@
               : '500 Punkte erreicht! Im nächsten Level warten Zuckerstangen.' }}
         </p>
         <button class="level-action" type="button" (click)="nextLevel()">
-          {{ levelIndex() === levelCount - 1 ? 'Nochmal spielen' : 'Weiter zu Level 2' }}
+          {{ levelIndex() === levelCount - 1 ? 'Nochmal spielen' : 'Weiter zu Level ' + (levelIndex() + 2) }}
         </button>
       </div>
     }
