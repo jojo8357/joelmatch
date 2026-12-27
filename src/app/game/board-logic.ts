@@ -1,5 +1,6 @@
 export const TILE_TYPES = ['gelb', 'rot', 'blau', 'gruen'] as const;
 export const OBSTACLE = 'zuckerstange' as const;
+export const STONE = 'stein' as const;
 export const CANE_HITS_NEEDED = 2;
 export type ColorTile = (typeof TILE_TYPES)[number];
 
@@ -16,28 +17,55 @@ export const CANDY_CANES: CandyCane[] = [
   { row: 7, col: 0, length: 8 },
 ];
 
+export const DOUBLE_CROSSES: CandyCane[] = [
+  { row: 0, col: 3, length: 2 },
+  { row: 1, col: 3, length: 2 },
+  { row: 2, col: 3, length: 2 },
+  { row: 3, col: 0, length: 8 },
+  { row: 4, col: 0, length: 8 },
+  { row: 5, col: 3, length: 2 },
+  { row: 6, col: 3, length: 2 },
+  { row: 7, col: 3, length: 2 },
+];
+
+export const STONE_BLOCKS: Position[] = [
+  { row: 0, col: 1 },
+  { row: 0, col: 6 },
+  { row: 1, col: 3 },
+  { row: 2, col: 1 },
+  { row: 2, col: 6 },
+  { row: 3, col: 3 },
+  { row: 4, col: 1 },
+  { row: 5, col: 6 },
+  { row: 6, col: 2 },
+  { row: 7, col: 5 },
+];
+
 export interface LevelConfig {
   targetScore: number | null;
   canes: CandyCane[];
+  stones: Position[];
   // Wie viele Zuege man hoechstens hat (null = unbegrenzt)
   maxMoves: number | null;
 }
 
 export const LEVELS: LevelConfig[] = [
-  { targetScore: 500, canes: [], maxMoves: null },
-  { targetScore: null, canes: CANDY_CANES, maxMoves: 15 },
-  { targetScore: null, canes: CANDY_CANES, maxMoves: 20 },
+  { targetScore: 500, canes: [], stones: [], maxMoves: null },
+  { targetScore: null, canes: CANDY_CANES, stones: [], maxMoves: 15 },
+  { targetScore: null, canes: DOUBLE_CROSSES, stones: [], maxMoves: 20 },
+  { targetScore: 500, canes: [], stones: STONE_BLOCKS, maxMoves: null },
 ];
 
-export const TILE_NAMES: Record<ColorTile | typeof OBSTACLE, string> = {
+export const TILE_NAMES: Record<ColorTile | typeof OBSTACLE | typeof STONE, string> = {
   gelb: 'Gelbes Quadrat',
   rot: 'Rotes Quadrat',
   blau: 'Blaues Quadrat',
   gruen: 'Grünes Quadrat',
   [OBSTACLE]: 'Zuckerstange',
+  [STONE]: 'Steinblock',
 };
 
-export type Tile = ColorTile | typeof OBSTACLE | null;
+export type Tile = ColorTile | typeof OBSTACLE | typeof STONE | null;
 export type Board = Tile[][];
 
 export interface Position {
@@ -50,6 +78,7 @@ export function createBoard(
   columns = 8,
   random: () => number = Math.random,
   canes: CandyCane[] = CANDY_CANES,
+  stones: Position[] = [],
 ): Board {
   const board: Board = Array.from({ length: rows }, () => Array<Tile>(columns).fill(null));
 
@@ -59,6 +88,12 @@ export function createBoard(
     for (let offset = 0; offset < length; offset++) {
       const caneCol = col + offset;
       if (caneCol >= 0 && caneCol < columns) board[row][caneCol] = OBSTACLE;
+    }
+  }
+
+  for (const { row, col } of stones) {
+    if (row >= 0 && row < rows && col >= 0 && col < columns && board[row][col] === null) {
+      board[row][col] = STONE;
     }
   }
 
@@ -146,7 +181,7 @@ export function collapseAndRefill(
     let segmentStart = 0;
     while (segmentStart < rows) {
       if (isObstacle(board[segmentStart][col])) {
-        fallen[segmentStart][col] = OBSTACLE;
+        fallen[segmentStart][col] = board[segmentStart][col];
         segmentStart++;
         continue;
       }
@@ -185,13 +220,13 @@ export function findHitCandyCanes(board: Board, matches: Position[]): Position[]
     ]) {
       if (
         neighbor.row < 0 || neighbor.row >= rows || neighbor.col < 0 || neighbor.col >= columns ||
-        !isObstacle(board[neighbor.row][neighbor.col])
+        !isCandyCane(board[neighbor.row][neighbor.col])
       ) continue;
 
       let start = neighbor.col;
       let end = neighbor.col;
-      while (start > 0 && isObstacle(board[neighbor.row][start - 1])) start--;
-      while (end + 1 < columns && isObstacle(board[neighbor.row][end + 1])) end++;
+      while (start > 0 && isCandyCane(board[neighbor.row][start - 1])) start--;
+      while (end + 1 < columns && isCandyCane(board[neighbor.row][end + 1])) end++;
       for (let caneCol = start; caneCol <= end; caneCol++) {
         hitCells.add(neighbor.row * columns + caneCol);
       }
@@ -230,11 +265,15 @@ export function damageCandyCanes(
 }
 
 export function countCandyCanes(board: Board): number {
-  return board.flat().filter(isObstacle).length;
+  return board.flat().filter(isCandyCane).length;
 }
 
-export function isObstacle(tile: Tile): tile is typeof OBSTACLE {
+export function isCandyCane(tile: Tile): tile is typeof OBSTACLE {
   return tile === OBSTACLE;
+}
+
+export function isObstacle(tile: Tile): tile is typeof OBSTACLE | typeof STONE {
+  return tile === OBSTACLE || tile === STONE;
 }
 
 export function hasPossibleMove(board: Board): boolean {
@@ -256,23 +295,29 @@ export function shuffleBoard(board: Board, random: () => number = Math.random): 
   const rows = board.length;
   const columns = board[0]?.length ?? 0;
   const canes: CandyCane[] = [];
+  const stones: Position[] = [];
 
   for (let row = 0; row < rows; row++) {
     let col = 0;
     while (col < columns) {
-      if (!isObstacle(board[row][col])) {
+      if (board[row][col] === STONE) {
+        stones.push({ row, col });
+        col++;
+        continue;
+      }
+      if (!isCandyCane(board[row][col])) {
         col++;
         continue;
       }
       const start = col;
-      while (col < columns && isObstacle(board[row][col])) col++;
+      while (col < columns && isCandyCane(board[row][col])) col++;
       canes.push({ row, col: start, length: col - start });
     }
   }
 
   let shuffled = board;
   for (let attempt = 0; attempt < 100; attempt++) {
-    shuffled = createBoard(rows, columns, random, canes);
+    shuffled = createBoard(rows, columns, random, canes, stones);
     if (hasPossibleMove(shuffled)) return shuffled;
   }
   return shuffled;

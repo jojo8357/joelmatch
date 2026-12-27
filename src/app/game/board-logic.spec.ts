@@ -8,8 +8,10 @@ import {
   findHitCandyCanes,
   findMatches,
   hasPossibleMove,
+  isObstacle,
   LEVELS,
   OBSTACLE,
+  STONE,
   removeMatches,
   shuffleBoard,
   swapTiles,
@@ -35,6 +37,9 @@ describe('board logic', () => {
     expect(LEVELS[1].maxMoves).toBe(15);
     expect(LEVELS[2].targetScore).toBeNull();
     expect(LEVELS[2].maxMoves).toBe(20);
+    expect(countCandyCanes(createBoard(8, 8, () => 0, LEVELS[2].canes))).toBe(28);
+    expect(LEVELS[3].targetScore).toBe(500);
+    expect(LEVELS[3].stones).toHaveLength(10);
     expect(firstLevelBoard.flat().filter((tile) => tile === OBSTACLE)).toHaveLength(0);
     expect(countCandyCanes(secondLevelBoard)).toBe(32);
     expect(secondLevelBoard.slice(4).every((row) => row.every((tile) => tile === OBSTACLE))).toBe(true);
@@ -93,6 +98,14 @@ describe('board logic', () => {
     const board: Board = [['gelb', 'gelb', OBSTACLE, 'gelb']];
 
     expect(findMatches(board)).toEqual([]);
+  });
+
+  it('keeps stone blocks as indestructible obstacles', () => {
+    const board = createBoard(2, 2, () => 0, [], [{ row: 0, col: 1 }]);
+
+    expect(board[0][1]).toBe(STONE);
+    expect(isObstacle(board[0][1])).toBe(true);
+    expect(countCandyCanes(board)).toBe(0);
   });
 
   it('finds and clears an entire horizontal candy cane next to a match', () => {
