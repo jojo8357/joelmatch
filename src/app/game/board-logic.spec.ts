@@ -7,6 +7,8 @@ import {
   damageCandyCanes,
   findHitCandyCanes,
   findMatches,
+  findSpecialMatch,
+  ensurePossibleMove,
   hasPossibleMove,
   isObstacle,
   LEVELS,
@@ -34,12 +36,28 @@ describe('board logic', () => {
     expect(LEVELS[0].targetScore).toBe(500);
     expect(LEVELS[1].targetScore).toBeNull();
     expect(LEVELS[0].maxMoves).toBeNull();
-    expect(LEVELS[1].maxMoves).toBe(15);
+    expect(LEVELS[1].maxMoves).toBe(10);
     expect(LEVELS[2].targetScore).toBeNull();
-    expect(LEVELS[2].maxMoves).toBe(20);
+    expect(LEVELS[2].maxMoves).toBe(10);
     expect(countCandyCanes(createBoard(8, 8, () => 0, LEVELS[2].canes))).toBe(28);
     expect(LEVELS[3].targetScore).toBe(500);
     expect(LEVELS[3].stones).toHaveLength(10);
+    expect(LEVELS[4].targetScore).toBeNull();
+    expect(LEVELS[4].maxMoves).toBe(10);
+    expect(LEVELS[4].stones).toHaveLength(8);
+    expect(countCandyCanes(createBoard(8, 8, () => 0, LEVELS[4].canes, LEVELS[4].stones))).toBe(13);
+    expect(LEVELS[5].maxMoves).toBe(2);
+    expect(LEVELS[5].stones).toHaveLength(16);
+    expect(countCandyCanes(createBoard(8, 8, () => 0, LEVELS[5].canes, LEVELS[5].stones))).toBe(14);
+    expect(LEVELS[6].maxMoves).toBe(10);
+    expect(LEVELS[6].stones).toHaveLength(12);
+    expect(LEVELS[7].maxMoves).toBe(10);
+    expect(LEVELS[7].stones).toHaveLength(16);
+    expect(LEVELS[8].maxMoves).toBe(11);
+    expect(LEVELS[8].stones).toHaveLength(28);
+    expect(LEVELS[9].maxMoves).toBe(7);
+    expect(LEVELS[9].stones).toHaveLength(28);
+    expect(countCandyCanes(createBoard(8, 8, () => 0, LEVELS[9].canes, LEVELS[9].stones))).toBe(4);
     expect(firstLevelBoard.flat().filter((tile) => tile === OBSTACLE)).toHaveLength(0);
     expect(countCandyCanes(secondLevelBoard)).toBe(32);
     expect(secondLevelBoard.slice(4).every((row) => row.every((tile) => tile === OBSTACLE))).toBe(true);
@@ -60,6 +78,31 @@ describe('board logic', () => {
       ['gelb', 'rot', null, 'gruen'],
       ['gruen', 'gelb', 'gruen', 'rot'],
     ]);
+  });
+
+  it('recognizes the three booster crafting patterns', () => {
+    const fourRow: Board = [
+      ['rot', 'rot', 'rot', 'rot'],
+      ['gelb', 'blau', 'gruen', 'gelb'],
+      ['blau', 'gruen', 'gelb', 'blau'],
+      ['gruen', 'gelb', 'blau', 'gruen'],
+    ];
+    const square: Board = [
+      ['rot', 'rot', 'blau', 'gelb'],
+      ['rot', 'rot', 'gelb', 'blau'],
+      ['blau', 'gelb', 'gruen', 'gruen'],
+      ['gelb', 'blau', 'gruen', 'gelb'],
+    ];
+    const double: Board = [
+      ['gelb', 'rot', 'blau', 'gruen'],
+      ['rot', 'rot', 'rot', 'gelb'],
+      ['blau', 'rot', 'gruen', 'blau'],
+      ['gruen', 'gelb', 'blau', 'gelb'],
+    ];
+
+    expect(findSpecialMatch(fourRow)?.type).toBe('bomb');
+    expect(findSpecialMatch(square)?.type).toBe('propeller');
+    expect(findSpecialMatch(double)?.type).toBe('drill');
   });
 
   it('lets tiles fall down and fills empty spaces', () => {
@@ -136,6 +179,16 @@ describe('board logic', () => {
     const board: Board = [['gelb', 'gelb', OBSTACLE, 'gelb']];
 
     expect(hasPossibleMove(board)).toBe(false);
+  });
+
+  it('repairs a board without a move with a guaranteed playable pattern', () => {
+    const board: Board = [
+      ['rot', 'blau', 'gruen'],
+      ['gruen', 'rot', 'blau'],
+    ];
+
+    expect(hasPossibleMove(board)).toBe(false);
+    expect(hasPossibleMove(ensurePossibleMove(board))).toBe(true);
   });
 
   it('keeps remaining candy canes in place when the board is mixed', () => {

@@ -26,6 +26,15 @@
     >
       {{ musicOn() ? '🔊 Musik an' : '🔇 Musik aus' }}
     </button>
+    <button
+      class="applause-toggle"
+      type="button"
+      (click)="toggleApplause()"
+      [attr.aria-pressed]="applauseOn()"
+      [attr.aria-label]="applauseOn() ? 'Klatschen ausschalten' : 'Klatschen einschalten'"
+    >
+      {{ applauseOn() ? '👏 Klatschen an' : '🤫 Klatschen aus' }}
+    </button>
     <button class="restart" type="button" (click)="restart()" [disabled]="busy()">
       Neu starten
     </button>
@@ -53,9 +62,48 @@
     </div>
   </div>
 
-  <p class="message" aria-live="polite">{{ message() }}</p>
+  @if (levelIndex() >= 5) {
+  <div class="booster-bar" aria-label="Booster">
+    <button
+      class="booster booster-bomb"
+      type="button"
+      [class.booster-active]="isBoosterSelected('bomb')"
+      [disabled]="busy() || levelComplete() || levelFailed() || boosterCount('bomb') === 0"
+      (click)="selectBooster('bomb')"
+      aria-label="Bombe einsetzen"
+    >
+      <span class="booster-art bomb-art" aria-hidden="true">💣</span>
+      <span class="booster-name">Bombe</span>
+      <strong>{{ boosterCount('bomb') }}</strong>
+    </button>
+    <button
+      class="booster booster-propeller"
+      type="button"
+      [class.booster-active]="isBoosterSelected('propeller')"
+      [disabled]="busy() || levelComplete() || levelFailed() || boosterCount('propeller') === 0"
+      (click)="selectBooster('propeller')"
+      aria-label="Propeller einsetzen"
+    >
+      <span class="booster-art propeller-art" aria-hidden="true">🚁</span>
+      <span class="booster-name">Propeller</span>
+      <strong>{{ boosterCount('propeller') }}</strong>
+    </button>
+    <button
+      class="booster booster-drill"
+      type="button"
+      [class.booster-active]="isBoosterSelected('drill')"
+      [disabled]="busy() || levelComplete() || levelFailed() || boosterCount('drill') === 0"
+      (click)="selectBooster('drill')"
+      aria-label="Bohrer einsetzen"
+    >
+      <span class="booster-art drill-art" aria-hidden="true">🛠️</span>
+      <span class="booster-name">Bohrer</span>
+      <strong>{{ boosterCount('drill') }}</strong>
+    </button>
+  </div>
+  }
 
-  <div class="board" role="grid" aria-label="Spielfeld mit Zuckerstangen-Hindernissen">
+  <div class="board" role="grid" aria-label="Spielfeld mit Steinen und Zuckerstangen-Hindernissen">
     @for (row of board(); track $index; let rowIndex = $index) {
       <div class="board-row" role="row">
         @for (tile of row; track $index; let colIndex = $index) {
@@ -63,13 +111,14 @@
             class="tile"
             [class.selected]="isSelected(rowIndex, colIndex)"
             [class.candy-cane-cell]="tile === obstacle"
+            [class.stone-cell]="tile === stone"
             [class.clearing]="clearing().includes(cellKey(rowIndex, colIndex))"
             [class.falling]="falling() && tile !== obstacle"
             [attr.data-row]="rowIndex"
             [attr.data-col]="colIndex"
             [attr.aria-label]="'Zeile ' + (rowIndex + 1) + ', Spalte ' + (colIndex + 1) + ': ' + (tile ? tileNames[tile] : 'leer')"
             [attr.aria-pressed]="isSelected(rowIndex, colIndex)"
-            [disabled]="busy() || levelComplete() || levelFailed() || !tile || tile === obstacle"
+            [disabled]="busy() || levelComplete() || levelFailed() || (!boosterMode() && (!tile || tile === obstacle || tile === stone))"
             type="button"
             role="gridcell"
             (pointerdown)="onPointerDown(rowIndex, colIndex)"
@@ -79,6 +128,8 @@
           >
             @if (tile === obstacle) {
               <span [class]="caneClass(rowIndex, colIndex)" aria-hidden="true"></span>
+            } @else if (tile === stone) {
+              <span class="stone-block" aria-hidden="true">🪨</span>
             } @else if (tile) {
               <span class="tile-square" [class]="'tile-square ' + tile" aria-hidden="true"></span>
             }

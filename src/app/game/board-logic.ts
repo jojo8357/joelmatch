@@ -41,6 +41,92 @@ export const STONE_BLOCKS: Position[] = [
   { row: 7, col: 5 },
 ];
 
+// Eine dauerhafte, versetzte Steinmauer: Die Zuckerstangen liegen in den
+// offenen Bereichen wie Schleusen und müssen nacheinander geöffnet werden.
+export const STONE_GATE_STONES: Position[] = [
+  { row: 0, col: 3 },
+  { row: 1, col: 3 },
+  { row: 2, col: 3 },
+  { row: 3, col: 4 },
+  { row: 4, col: 4 },
+  { row: 5, col: 4 },
+  { row: 6, col: 3 },
+  { row: 7, col: 3 },
+];
+
+export const STONE_GATE_CANES: CandyCane[] = [
+  { row: 1, col: 4, length: 3 },
+  { row: 3, col: 0, length: 4 },
+  { row: 5, col: 5, length: 3 },
+  { row: 7, col: 0, length: 3 },
+];
+
+// Level 6: Zwei Steinflanken bilden enge Korridore, in denen die Booster
+// besonders wertvoll sind.
+export const BOOSTER_ARENA_STONES: Position[] = [
+  { row: 0, col: 2 }, { row: 0, col: 5 },
+  { row: 1, col: 2 }, { row: 1, col: 5 },
+  { row: 2, col: 2 }, { row: 2, col: 5 },
+  { row: 3, col: 3 }, { row: 3, col: 4 },
+  { row: 4, col: 3 }, { row: 4, col: 4 },
+  { row: 5, col: 3 }, { row: 5, col: 4 },
+  { row: 6, col: 2 }, { row: 6, col: 5 },
+  { row: 7, col: 2 }, { row: 7, col: 5 },
+];
+
+export const BOOSTER_ARENA_CANES: CandyCane[] = [
+  { row: 1, col: 0, length: 2 },
+  { row: 1, col: 6, length: 2 },
+  { row: 4, col: 0, length: 3 },
+  { row: 4, col: 5, length: 3 },
+  { row: 6, col: 0, length: 2 },
+  { row: 6, col: 6, length: 2 },
+];
+
+export const BOOSTER_WORKSHOP_STONES: Position[] = [
+  { row: 0, col: 1 }, { row: 0, col: 6 }, { row: 1, col: 1 }, { row: 1, col: 6 },
+  { row: 2, col: 3 }, { row: 2, col: 4 }, { row: 5, col: 3 }, { row: 5, col: 4 },
+  { row: 6, col: 1 }, { row: 6, col: 6 }, { row: 7, col: 1 }, { row: 7, col: 6 },
+];
+
+export const BOOSTER_WORKSHOP_CANES: CandyCane[] = [
+  { row: 2, col: 0, length: 3 }, { row: 2, col: 5, length: 3 },
+  { row: 5, col: 0, length: 3 }, { row: 5, col: 5, length: 3 },
+];
+
+export const ECHO_LABYRINTH_STONES: Position[] = Array.from({ length: 8 }, (_, row) => [
+  { row, col: 3 }, { row, col: 4 },
+]).flat();
+
+export const ECHO_LABYRINTH_CANES: CandyCane[] = [
+  { row: 1, col: 0, length: 3 }, { row: 1, col: 5, length: 3 },
+  { row: 5, col: 0, length: 3 }, { row: 5, col: 5, length: 3 },
+];
+
+export const STONE_CAROUSEL_STONES: Position[] = [
+  ...Array.from({ length: 8 }, (_, row) => [{ row, col: 3 }, { row, col: 4 }]).flat(),
+  ...[3, 4].flatMap((row) => [0, 1, 2, 5, 6, 7].map((col) => ({ row, col }))),
+];
+
+export const STONE_CAROUSEL_CANES: CandyCane[] = [
+  { row: 1, col: 0, length: 2 }, { row: 1, col: 6, length: 2 },
+  { row: 6, col: 0, length: 2 }, { row: 6, col: 6, length: 2 },
+];
+
+// Level 10: eine zentrale, unzerstörbare Stein-Festung. Die vier Seiten sind
+// bewusst offen, damit Matches rund um den Innenhof geplant werden können.
+export const STONE_SEAL_STONES: Position[] = [
+  { row: 0, col: 0 }, { row: 0, col: 1 }, { row: 0, col: 2 }, { row: 1, col: 0 }, { row: 2, col: 0 }, { row: 2, col: 1 }, { row: 2, col: 2 },
+  { row: 0, col: 5 }, { row: 0, col: 6 }, { row: 0, col: 7 }, { row: 1, col: 7 }, { row: 2, col: 5 }, { row: 2, col: 6 }, { row: 2, col: 7 },
+  { row: 5, col: 0 }, { row: 5, col: 2 }, { row: 6, col: 0 }, { row: 6, col: 2 }, { row: 7, col: 0 }, { row: 7, col: 1 }, { row: 7, col: 2 },
+  { row: 5, col: 5 }, { row: 5, col: 7 }, { row: 6, col: 5 }, { row: 6, col: 7 }, { row: 7, col: 5 }, { row: 7, col: 6 }, { row: 7, col: 7 },
+];
+
+export const STONE_SEAL_CANES: CandyCane[] = [
+  { row: 1, col: 1, length: 1 }, { row: 1, col: 6, length: 1 },
+  { row: 6, col: 1, length: 1 }, { row: 6, col: 6, length: 1 },
+];
+
 export interface LevelConfig {
   targetScore: number | null;
   canes: CandyCane[];
@@ -51,9 +137,15 @@ export interface LevelConfig {
 
 export const LEVELS: LevelConfig[] = [
   { targetScore: 500, canes: [], stones: [], maxMoves: null },
-  { targetScore: null, canes: CANDY_CANES, stones: [], maxMoves: 15 },
-  { targetScore: null, canes: DOUBLE_CROSSES, stones: [], maxMoves: 20 },
+  { targetScore: null, canes: CANDY_CANES, stones: [], maxMoves: 10 },
+  { targetScore: null, canes: DOUBLE_CROSSES, stones: [], maxMoves: 10 },
   { targetScore: 500, canes: [], stones: STONE_BLOCKS, maxMoves: null },
+  { targetScore: null, canes: STONE_GATE_CANES, stones: STONE_GATE_STONES, maxMoves: 10 },
+  { targetScore: null, canes: BOOSTER_ARENA_CANES, stones: BOOSTER_ARENA_STONES, maxMoves: 2 },
+  { targetScore: null, canes: BOOSTER_WORKSHOP_CANES, stones: BOOSTER_WORKSHOP_STONES, maxMoves: 10 },
+  { targetScore: null, canes: ECHO_LABYRINTH_CANES, stones: ECHO_LABYRINTH_STONES, maxMoves: 10 },
+  { targetScore: null, canes: STONE_CAROUSEL_CANES, stones: STONE_CAROUSEL_STONES, maxMoves: 11 },
+  { targetScore: null, canes: STONE_SEAL_CANES, stones: STONE_SEAL_STONES, maxMoves: 7 },
 ];
 
 export const TILE_NAMES: Record<ColorTile | typeof OBSTACLE | typeof STONE, string> = {
@@ -67,6 +159,13 @@ export const TILE_NAMES: Record<ColorTile | typeof OBSTACLE | typeof STONE, stri
 
 export type Tile = ColorTile | typeof OBSTACLE | typeof STONE | null;
 export type Board = Tile[][];
+
+export type CraftedBooster = 'bomb' | 'propeller' | 'drill';
+
+export interface SpecialMatch {
+  type: CraftedBooster;
+  cells: Position[];
+}
 
 export interface Position {
   row: number;
@@ -161,6 +260,54 @@ export function findMatches(board: Board): Position[] {
     row: Math.floor(cell / columns),
     col: cell % columns,
   }));
+}
+
+/** Erkennt die drei besonderen Match-Muster, aus denen Booster entstehen. */
+export function findSpecialMatch(board: Board): SpecialMatch | null {
+  const rows = board.length;
+  const columns = board[0]?.length ?? 0;
+
+  // Kreuz bzw. T: zwei Dreierreihen treffen sich in einem Stein.
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < columns; col++) {
+      const tile = board[row][col];
+      if (!isColorTile(tile)) continue;
+      if (lineLength(board, row, col, 0, 1) >= 3 && lineLength(board, row, col, 1, 0) >= 3) {
+        return { type: 'drill', cells: findMatches(board) };
+      }
+    }
+  }
+
+  // Vier gleiche Steine in einer Reihe erzeugen eine Bombe.
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < columns; col++) {
+      const tile = board[row][col];
+      if (!isColorTile(tile)) continue;
+      if (lineLength(board, row, col, 0, 1) >= 4 || lineLength(board, row, col, 1, 0) >= 4) {
+        return { type: 'bomb', cells: findMatches(board) };
+      }
+    }
+  }
+
+  // Ein 2x2-Quadrat ist selbst ein gültiges Match, auch ohne Dreierreihe.
+  for (let row = 0; row < rows - 1; row++) {
+    for (let col = 0; col < columns - 1; col++) {
+      const tile = board[row][col];
+      if (isColorTile(tile) && board[row][col + 1] === tile && board[row + 1][col] === tile && board[row + 1][col + 1] === tile) {
+        return {
+          type: 'propeller',
+          cells: [
+            { row, col },
+            { row, col: col + 1 },
+            { row: row + 1, col },
+            { row: row + 1, col: col + 1 },
+          ],
+        };
+      }
+    }
+  }
+
+  return null;
 }
 
 export function removeMatches(board: Board, matches: Position[]): Board {
@@ -291,6 +438,32 @@ export function hasPossibleMove(board: Board): boolean {
   return false;
 }
 
+/** Stellt im Notfall ein konkretes Dreier-Zugmuster in einen freien Bereich. */
+export function ensurePossibleMove(board: Board): Board {
+  if (hasPossibleMove(board)) return board;
+
+  const repaired = board.map((row) => row.slice());
+  for (let row = 0; row < repaired.length - 1; row++) {
+    for (let col = 0; col < (repaired[row]?.length ?? 0) - 2; col++) {
+      const positions = [
+        { row, col },
+        { row, col: col + 1 },
+        { row, col: col + 2 },
+        { row: row + 1, col: col + 2 },
+      ];
+      if (positions.every(({ row: positionRow, col: positionCol }) => !isObstacle(repaired[positionRow][positionCol]))) {
+        repaired[row][col] = 'rot';
+        repaired[row][col + 1] = 'rot';
+        repaired[row][col + 2] = 'blau';
+        repaired[row + 1][col + 2] = 'rot';
+        return repaired;
+      }
+    }
+  }
+
+  return repaired;
+}
+
 export function shuffleBoard(board: Board, random: () => number = Math.random): Board {
   const rows = board.length;
   const columns = board[0]?.length ?? 0;
@@ -320,9 +493,29 @@ export function shuffleBoard(board: Board, random: () => number = Math.random): 
     shuffled = createBoard(rows, columns, random, canes, stones);
     if (hasPossibleMove(shuffled)) return shuffled;
   }
-  return shuffled;
+  return ensurePossibleMove(shuffled);
 }
 
 function randomIndex(length: number, random: () => number): number {
   return Math.min(Math.floor(random() * length), length - 1);
+}
+
+function isColorTile(tile: Tile): tile is ColorTile {
+  return tile !== null && (TILE_TYPES as readonly string[]).includes(tile);
+}
+
+function lineLength(board: Board, row: number, col: number, rowStep: number, colStep: number): number {
+  const tile = board[row][col];
+  if (!isColorTile(tile)) return 0;
+  let length = 1;
+  for (const direction of [-1, 1]) {
+    let nextRow = row + rowStep * direction;
+    let nextCol = col + colStep * direction;
+    while (nextRow >= 0 && nextRow < board.length && nextCol >= 0 && nextCol < board[0].length && board[nextRow][nextCol] === tile) {
+      length++;
+      nextRow += rowStep * direction;
+      nextCol += colStep * direction;
+    }
+  }
+  return length;
 }
