@@ -43,6 +43,7 @@
 }
 
 .restart,
+.repeat-level,
 .music-toggle {
   padding: 0.65rem 0.9rem;
   border: 0;
@@ -54,6 +55,11 @@
   font: inherit;
   font-size: 0.9rem;
   font-weight: 800;
+}
+
+.repeat-level {
+  background: #4e8ac7;
+  box-shadow: 0 3px 0 #2f5d91;
 }
 
 .applause-toggle {
@@ -76,6 +82,7 @@
 }
 
 .restart:disabled,
+.repeat-level:disabled,
 .music-toggle:disabled,
 .applause-toggle:disabled {
   cursor: wait;

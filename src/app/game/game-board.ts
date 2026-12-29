@@ -177,7 +177,12 @@ export class GameBoard {
   }
 
   protected retryLevel(): void {
-    if (this.levelFailed()) this.startLevel(this.levelIndex());
+    if (this.levelFailed()) this.repeatLevel();
+  }
+
+  protected repeatLevel(): void {
+    if (this.busy()) return;
+    this.startLevel(this.levelIndex());
   }
 
   protected nextLevel(): void {
